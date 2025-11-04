@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Speed Tester</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 600px;
+      text-align: center;
+    }
+
+    #text-display {
+      font-size: 18px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    #input-area {
+      width: 100%;
+      padding: 10px;
+      font-size: 18px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    #input-area:disabled {
+      background: #eee;
+    }
+
+    .stats {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    #start-btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+
+    #start-btn:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Typing Speed Tester</h2>
+    <p id="text-display"></p>
+    <textarea id="input-area" rows="5" disabled placeholder="Press Start to begin..."></textarea>
+    <div class="stats">
+      <p>Time: <span id="time">0</span> sec</p>
+      <p>WPM: <span id="wpm">0</span></p>
+      <p>Accuracy: <span id="accuracy">0</span>%</p>
+    </div>
+    <button id="start-btn">Start</button>
+  </div>
+
+  <script>
+    const texts = [
+      "The quick brown fox jumps over the lazy dog.",
+      "JavaScript makes web pages more interactive and dynamic.",
+      "Typing fast takes practice, patience, and focus.",
+      "Artificial intelligence is transforming the world rapidly."
+    ];
+
+    const textDisplay = document.getElementById('text-display');
+    const inputArea = document.getElementById('input-area');
+    const timeDisplay = document.getElementById('time');
+    const wpmDisplay = document.getElementById('wpm');
+    const accuracyDisplay = document.getElementById('accuracy');
+    const startBtn = document.getElementById('start-btn');
+
+    let startTime, timerInterval, currentText;
+
+    startBtn.addEventListener('click', startTest);
+
+    function startTest() {
+      currentText = texts[Math.floor(Math.random() * texts.length)];
+      textDisplay.textContent = currentText;
+      inputArea.value = '';
+      inputArea.disabled = false;
+      inputArea.focus();
+      timeDisplay.textContent = 0;
+      wpmDisplay.textContent = 0;
+      accuracyDisplay.textContent = 0;
+
+      startTime = new Date();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTime, 1000);
+    }
+
+    function updateTime() {
+      const currentTime = new Date();
+      const timeElapsed = Math.floor((currentTime - startTime) / 1000);
+      timeDisplay.textContent = timeElapsed;
+    }
+
+    inputArea.addEventListener('input', () => {
+      const typedText = inputArea.value;
+      const timeElapsed = (new Date() - startTime) / 1000 / 60; // minutes
+
+      // Calculate WPM
+      const words = typedText.trim().split(/\s+/).filter(Boolean).length;
+      const wpm = Math.round(words / timeElapsed) || 0;
+      wpmDisplay.textContent = wpm;
+
+      // Calculate Accuracy
+      let correctChars = 0;
+      for (let i = 0; i < typedText.length; i++) {
+        if (typedText[i] === currentText[i]) {
+          correctChars++;
+        }
+      }
+      const accuracy = Math.round((correctChars / currentText.length) * 100);
+      accuracyDisplay.textContent = accuracy;
+
+      // End test automatically when full text typed
+      if (typedText === currentText) {
+        clearInterval(timerInterval);
+        inputArea.disabled = true;
+      }
+    });
+  </script>
+</body>
+</html>
